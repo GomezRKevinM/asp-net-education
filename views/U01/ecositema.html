@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lección: El Ecosistema .NET (CLR, BCL, SDK y Runtime)</title>
+    <style>
+        :root {
+            --bg:        #0D1117;
+            --surface:   #161B22;
+            --surface2:  #1C2128;
+            --border:    #30363D;
+            --purple:    #7C3AED;
+            --purple-dim:#2D1B69;
+            --green:     #238636;
+            --green-bright:#2EA043;
+            --orange:    #F0883E;
+            --red:       #DA3633;
+            --text:      #E6EDF3;
+            --muted:     #8B949E;
+            --mono:      'JetBrains Mono', monospace;
+            --sans:      'Inter', sans-serif;
+        }
+        
+        body {
+            font-family: var(--sans);
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: var(--text);
+            border-bottom: 2px solid var(--purple);
+            padding-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: var(--text);
+            margin-top: 40px;
+            font-size: 1.6em;
+            border-left: 4px solid var(--purple);
+            padding-left: 12px;
+        }
+
+        h3 {
+            color: var(--orange);
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--text);
+            margin-bottom: 1.5em;
+            text-align: justify;
+        }
+
+        .highlight-box {
+            background-color: var(--purple-dim);
+            border: 1px solid var(--purple);
+            border-left: 6px solid var(--purple);
+            padding: 15px 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box strong {
+            color: var(--orange);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        ul, ol {
+            margin-bottom: 1.5em;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 0.6em;
+            color: var(--text);
+        }
+
+        li strong {
+            color: var(--orange);
+        }
+
+        code {
+            font-family: var(--mono);
+            background-color: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--orange);
+        }
+
+        .badge {
+            background-color: var(--purple);
+            color: var(--text);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            font-family: var(--mono);
+        }
+
+        .badge.runtime {
+            background-color: var(--green);
+        }
+
+        .step-list ol li::marker {
+            color: var(--purple);
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Módulo 1: Arquitectura y el Ecosistema .NET</h1>
+        <p>Aprender C# es solo el primer paso. Para ser un desarrollador profesional, necesitas comprender el motor que corre tras bambalinas. En esta lección exploraremos las piezas fundamentales que componen el <strong>Ecosistema .NET</strong>.</p>
+    </header>
+
+    <section>
+        <h2>1. Vista General del Ecosistema</h2>
+        <p>Cuando descargas e instalas .NET, estás adquiriendo un conjunto de herramientas y entornos de ejecución que permiten que tu código se transforme en aplicaciones rápidas, seguras y multiplataforma (Windows, Linux, macOS).</p>
+        
+        <div class="highlight-box">
+            <strong>Concepto Clave:</strong> No confundas el lenguaje con la plataforma. <strong>C#</strong> es el lenguaje en el que escribes el código, mientras que <strong>.NET</strong> es el ecosistema encargado de compilar, empaquetar y ejecutar dicho código.
+        </div>
+    </section>
+
+    <section>
+        <h2>2. El SDK vs. El Runtime</h2>
+        <p>Esta es la primera gran distinción que todo desarrollador debe entender, especialmente al configurar servidores de despliegue o entornos de desarrollo.</p>
+        
+        <div class="grid-container">
+            <div class="card">
+                <h3><span class="badge">SDK</span> <span style="color: var(--text);">Software Development Kit</span></h3>
+                <p>Es el kit completo para <strong>crear</strong> aplicaciones. Contiene herramientas de compilación, generadores de plantillas y la interfaz de línea de comandos (CLI).</p>
+                <ul>
+                    <li>Incluye al compilador de C# (Roslyn).</li>
+                    <li>Contiene las herramientas del CLI (como <code>dotnet build</code> o <code>dotnet run</code>).</li>
+                    <li><strong>Incluye internamente al Runtime.</strong></li>
+                    <li><em>¿Quién lo necesita?</em> Solo el programador en su máquina de desarrollo.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3><span class="badge runtime">Runtime</span> <span style="color: var(--text);">Entorno de Ejecución</span></h3>
+                <p>Es el componente mínimo requerido para <strong>correr / ejecutar</strong> aplicaciones que ya han sido compiladas previamente.</p>
+                <ul>
+                    <li>No puede compilar código ni crear proyectos nuevos desde cero.</li>
+                    <li>Es mucho más ligero y pequeño en tamaño de almacenamiento que el SDK.</li>
+                    <li>Es lo que se instala en los servidores de producción (IIS, contenedores Docker, Linux Nginx).</li>
+                    <li><em>¿Quién lo necesita?</em> El servidor en la nube o el cliente final.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. CLR (Common Language Runtime)</h2>
+        <p>El <strong>CLR</strong> es el verdadero "corazón" de .NET. Es una máquina virtual de ejecución encargada de gestionar el ciclo de vida completo de una aplicación mientras está corriendo en el sistema.</p>
+        
+        <h3>Responsabilidades Principales del CLR:</h3>
+        <ul>
+            <li><strong>Compilación JIT (Just-In-Time):</strong> El código fuente C# no se compila directamente a código máquina. Primero se traduce a un lenguaje intermedio llamado <strong>IL (Intermediate Language)</strong>. Cuando ejecutas la app, el compilador JIT del CLR traduce ese código IL a instrucciones nativas del procesador en tiempo real.</li>
+            <li><strong>Garbage Collector (Reclector de Basura - GC):</strong> Automatiza la gestión de memoria RAM, liberando los objetos que ya no están siendo utilizados por la aplicación para evitar fugas catastróficas de memoria.</li>
+            <li><strong>Seguridad de Tipos:</strong> Garantiza que el código no acceda a zonas de memoria prohibidas y que las conversiones entre estructuras de datos sean válidas.</li>
+            <li><strong>Manejo de Excepciones:</strong> Proporciona un mecanismo unificado para atrapar y procesar errores en tiempo de ejecución de manera controlada.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>4. BCL (Base Class Library)</h2>
+        <p>También conocida como la biblioteca de clases de ejecución, la <strong>BCL</strong> es el conjunto de librerías y APIs estándar provistas por Microsoft con el que interactúas todos los días en el código.</p>
+        <p>Si alguna vez has escrito código para manipular texto, leer un archivo o consultar la hora, has utilizado componentes del BCL.</p>
+
+        <h3>Áreas comunes cubiertas por la BCL:</h3>
+        <ul>
+            <li><strong>Tipos Básicos del Sistema:</strong> Clases primitivas como <code>System.String</code>, <code>System.Int32</code>, <code>System.DateTime</code>, etc.</li>
+            <li><strong>Colecciones y Estructuras de Datos:</strong> Listas, Diccionarios y Colas mediante el espacio de nombres <code>System.Collections.Generic</code>.</li>
+            <li><strong>Entrada y Salida (I/O):</strong> Lectura y escritura de ficheros y directorios en el almacenamiento (<code>System.IO</code>).</li>
+            <li><strong>Redes y Conectividad:</strong> Clientes HTTP robustos para consumir APIs de internet (<code>System.Net.Http</code>).</li>
+            <li><strong>Seguridad y Criptografía:</strong> Cifrado seguro de datos y hashing de contraseñas (<code>System.Security.Cryptography</code>).</li>
+        </ul>
+    </section>
+
+    <section class="step-list">
+        <h2>5. Resumen del Flujo de Ejecución en .NET</h2>
+        <p>Para consolidar el aprendizaje, veamos paso a paso cómo interactúan estos componentes desde que guardas tu archivo hasta que la pantalla muestra el resultado:</p>
+        
+        <ol>
+            <li>Escribes tu archivo de código fuente (ej. <code>Program.cs</code>).</li>
+            <li>Utilizas el <strong>SDK</strong> para compilar el proyecto ejecutando el comando <code>dotnet build</code>.</li>
+            <li>El compilador transforma tu C# en un archivo binario <code>.dll</code> escrito en <strong>IL (Intermediate Language)</strong>.</li>
+            <li>Al ejecutar la app mediante el <strong>Runtime</strong>, el <strong>CLR</strong> toma el control del proceso.</li>
+            <li>El compilador <strong>JIT</strong> del CLR traduce el IL a código binario nativo del procesador y sistema operativo actual.</li>
+            <li>La aplicación se ejecuta usando los tipos y clases de soporte provistos por la <strong>BCL</strong>.</li>
+        </ol>
+    </section>
+
+    <footer>
+        <p>© 2026 Curso Profesional de .NET. Desarrollado con buenas prácticas y diseño adaptativo.</p>
+    </footer>
+</div>
+
+</body>
+</html>
