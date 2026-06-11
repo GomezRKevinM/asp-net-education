@@ -1,0 +1,988 @@
+{
+  "titulo": "ASP.NET Core: De Fundamentos a Enterprise",
+  "descripcion": "Curso completo y progresivo de desarrollo web profesional con ASP.NET Core. Desde los fundamentos de C# y .NET hasta arquitecturas enterprise, deployment en la nube y CI/CD. Enfoque práctico con proyectos reales, buenas prácticas, clean code y patrones de diseño modernos.",
+  "version": "1.0.0",
+  "nivel": "Intermedio a Avanzado",
+  "duracionEstimada": "320 horas",
+  "tecnologias": [
+    "C# 12",
+    ".NET 8",
+    "ASP.NET Core 8",
+    "Entity Framework Core 8",
+    "SQL Server 2022",
+    "Docker",
+    "GitHub Actions",
+    "Azure / AWS",
+    "Nginx",
+    "Redis",
+    "SignalR",
+    "xUnit / NUnit / Moq"
+  ],
+
+  "objetivos": [
+    "Dominar los fundamentos modernos de C# 12 y .NET 8 con énfasis en código limpio",
+    "Construir aplicaciones web robustas con ASP.NET Core usando MVC, Razor Pages y APIs REST",
+    "Implementar persistencia de datos profesional con Entity Framework Core y SQL Server",
+    "Diseñar e implementar autenticación/autorización segura con Identity, JWT y roles",
+    "Aplicar arquitecturas empresariales: Clean Architecture, Onion, Vertical Slice",
+    "Escribir tests unitarios, de integración y E2E con xUnit y Moq",
+    "Implementar logging estructurado, caching distribuido y métricas de performance",
+    "Integrar servicios externos: pagos, email, storage, APIs de terceros",
+    "Configurar comunicación en tiempo real con SignalR",
+    "Aplicar prácticas de seguridad: OWASP Top 10, CORS, HTTPS, sanitización",
+    "Contenerizar aplicaciones con Docker y Docker Compose",
+    "Desplegar en IIS, Linux con Nginx y proveedores cloud (Azure/AWS)",
+    "Implementar pipelines CI/CD con GitHub Actions",
+    "Construir y mantener un proyecto enterprise completo de nivel profesional"
+  ],
+
+  "prerrequisitos": [
+    "Programación básica en cualquier lenguaje (variables, condicionales, bucles, funciones)",
+    "Conceptos básicos de orientación a objetos",
+    "Conocimientos fundamentales de HTML y HTTP",
+    "Familiaridad con bases de datos relacionales (SELECT, INSERT, JOIN)",
+    "Manejo básico de terminal/línea de comandos",
+    "Git básico (clone, commit, push, pull)"
+  ],
+
+  "unidades": [
+    {
+      "id": "U01",
+      "titulo": "Fundamentos de C# y .NET",
+      "descripcion": "Base sólida en C# moderno y el ecosistema .NET. Imprescindible para todo lo que viene después.",
+      "duracion": "20 horas",
+      "temas": [
+        "Ecosistema .NET: CLR, BCL, SDK, runtime",
+        "Tipos de valor vs referencia, nullable reference types",
+        "Records, structs, clases: cuándo usar cada uno",
+        "Pattern matching avanzado (switch expressions, property patterns)",
+        "LINQ funcional: Select, Where, GroupBy, FirstOrDefault, Any, All",
+        "Async/await, Task<T>, CancellationToken",
+        "IDisposable, using statements y gestión de recursos",
+        "Genéricos y restricciones de tipos",
+        "Delegados, Func<T>, Action<T>, expresiones lambda",
+        "Extension methods y fluent interfaces",
+        "Tuplas, deconstrucción y ValueTuple",
+        "Attributes y reflection básica",
+        "File-scoped namespaces y top-level statements (.NET 6+)",
+        "Global usings y implicit usings"
+      ],
+      "laboratorios": [
+        "Refactorizar código imperativo a LINQ funcional",
+        "Implementar un pipeline async con CancellationToken",
+        "Crear una mini librería de extensiones utilitarias"
+      ]
+    },
+    {
+      "id": "U02",
+      "titulo": "ASP.NET Core: Fundamentos",
+      "descripcion": "Arquitectura del framework, pipeline HTTP y configuración profesional.",
+      "duracion": "15 horas",
+      "temas": [
+        "Hosting model: WebApplication, WebApplicationBuilder",
+        "Middleware pipeline: orden, cortocircuito, middlewares custom",
+        "Configuration: appsettings.json, environment variables, secrets",
+        "Environments: Development, Staging, Production",
+        "Logging integrado: ILogger<T>, LogLevel, structured logging",
+        "Health checks básicos",
+        "Static files y wwwroot",
+        "Options pattern: IOptions<T>, IOptionsSnapshot<T>, IOptionsMonitor<T>",
+        "Dependency Injection nativo: lifetimes, registro, resolución",
+        "Minimal APIs vs Controllers: trade-offs y cuándo usar cada uno",
+        "Routing: convencional, por atributos, route constraints",
+        "Model binding y model validation pipeline"
+      ],
+      "laboratorios": [
+        "Construir middleware de request timing con logging estructurado",
+        "Configurar múltiples ambientes con secrets management",
+        "Crear una Minimal API con validaciones y health checks"
+      ]
+    },
+    {
+      "id": "U03",
+      "titulo": "Razor Pages y MVC",
+      "descripcion": "Desarrollo de aplicaciones web server-side con los dos patrones principales de ASP.NET Core.",
+      "duracion": "18 horas",
+      "temas": [
+        "MVC: separación de responsabilidades, convenciones y configuración",
+        "Controllers: ActionResult<T>, IActionResult, ProducesResponseType",
+        "Views: Razor syntax, ViewBag vs ViewData vs strongly-typed models",
+        "Razor Pages: PageModel, handlers (OnGet, OnPost, OnGetAsync)",
+        "Tag Helpers: asp-for, asp-controller, asp-action, asp-validation-for",
+        "View Components vs Partial Views vs Razor Components",
+        "Razor Pages vs MVC: cuándo elegir cada uno",
+        "Filtros: ActionFilter, ExceptionFilter, ResourceFilter, ResultFilter",
+        "Global exception handling y ProblemDetails",
+        "Anti-forgery tokens (CSRF protection)",
+        "Area organization para proyectos grandes"
+      ],
+      "laboratorios": [
+        "CRUD completo con Razor Pages y Tag Helpers",
+        "Implementar un Action Filter de auditoría",
+        "Gestión de errores global con ProblemDetails RFC 7807"
+      ]
+    },
+    {
+      "id": "U04",
+      "titulo": "Componentes, Layouts y Navegación",
+      "descripcion": "Estructura visual robusta y reutilizable para aplicaciones web profesionales.",
+      "duracion": "12 horas",
+      "temas": [
+        "_Layout.cshtml: estructura base, secciones y RenderBody",
+        "Nested layouts y layout por área",
+        "Partial views: pasar modelos, ViewData vs directamente",
+        "View Components: lógica compleja, async, dependency injection",
+        "Tag Helpers personalizados: HtmlTargetElement, output",
+        "Bundling y minification con LibMan y npm",
+        "CSS isolation en Razor Pages",
+        "Blazor Components básicos (Server vs WebAssembly vs Auto mode)",
+        "Navegación: anchor Tag Helper, RedirectToPage, RedirectToAction",
+        "Flash messages / TempData para feedback al usuario",
+        "Breadcrumbs y navegación dinámica"
+      ],
+      "laboratorios": [
+        "Crear un layout multi-nivel con sidebar dinámico",
+        "View Component de 'notificaciones en tiempo real'",
+        "Sistema de alertas reutilizable con TempData"
+      ]
+    },
+    {
+      "id": "U05",
+      "titulo": "Formularios, Validaciones y Estado",
+      "descripcion": "Manejo profesional de entrada de datos, validación robusta y gestión de estado en aplicaciones web.",
+      "duracion": "14 horas",
+      "temas": [
+        "Data Annotations: Required, StringLength, Range, RegularExpression, Compare",
+        "Custom validation attributes con ValidationAttribute",
+        "FluentValidation: instalación, reglas, integración con ASP.NET Core",
+        "ModelState: IsValid, AddModelError, binding errors",
+        "Client-side validation con jquery.validate.unobtrusive",
+        "File uploads: IFormFile, validación de tipo/tamaño, almacenamiento",
+        "Complex form models: colecciones, objetos anidados",
+        "Session: ISession, configuración, serialización",
+        "Cookies: opciones, seguridad, SameSite",
+        "TempData vs Session vs Cache: cuándo usar cada uno",
+        "AJAX forms con fetch API y validación del lado servidor",
+        "Carga progresiva de formularios multi-paso"
+      ],
+      "laboratorios": [
+        "Formulario de registro con FluentValidation y feedback en tiempo real",
+        "Upload de imágenes con redimensionamiento y almacenamiento",
+        "Formulario multi-paso con estado en sesión"
+      ]
+    },
+    {
+      "id": "U06",
+      "titulo": "Persistencia con Entity Framework Core",
+      "descripcion": "ORM moderno para .NET: desde configuración hasta consultas optimizadas y patrones de acceso a datos.",
+      "duracion": "22 horas",
+      "temas": [
+        "DbContext: configuración, inyección de dependencias, pooling",
+        "Code First: entidades, relaciones (1:1, 1:N, N:N), índices",
+        "Fluent API vs Data Annotations: ventajas y cuándo usar cada uno",
+        "Migrations: add, update, revert, scripting para CI/CD",
+        "CRUD: Find, Add, Update, Remove, SaveChangesAsync",
+        "Consultas: LINQ to EF, proyecciones, includes (eager loading)",
+        "Lazy loading: configuración, trade-offs, N+1 problem",
+        "Explicit loading y split queries",
+        "Change tracking: attached/detached/modified states",
+        "Concurrency handling: RowVersion, optimistic concurrency",
+        "Transactions y Unit of Work pattern",
+        "Repository pattern: abstracción, generic repository, pros/cons",
+        "Seeding: HasData vs custom seeder con IHostedService",
+        "Auditoría automática: CreatedAt, UpdatedAt con SaveChanges override",
+        "Soft delete pattern con query filters globales",
+        "EF Core performance: AsNoTracking, compiled queries, batching"
+      ],
+      "laboratorios": [
+        "Modelar un dominio e-commerce con relaciones complejas",
+        "Implementar Repository + Unit of Work genérico",
+        "Detectar y solucionar el problema N+1 con EF Core Profiler"
+      ]
+    },
+    {
+      "id": "U07",
+      "titulo": "SQL Server y Modelado de Datos",
+      "descripcion": "Base de datos relacional profesional: diseño, optimización y técnicas avanzadas.",
+      "duracion": "16 horas",
+      "temas": [
+        "Diseño relacional: normalización (1NF, 2NF, 3NF), desnormalización estratégica",
+        "Tipos de datos SQL Server: VARCHAR vs NVARCHAR, DATETIME2, DECIMAL",
+        "Índices: clustered, non-clustered, covering, included columns",
+        "Planes de ejecución y Query Analyzer",
+        "Stored procedures vs vistas vs funciones",
+        "CTEs y window functions (ROW_NUMBER, RANK, LAG/LEAD)",
+        "Transacciones: ACID, isolation levels, deadlocks",
+        "Constraints: FK, CHECK, UNIQUE, DEFAULT",
+        "Estrategias de particionamiento de tablas grandes",
+        "Backup y recuperación básica",
+        "Raw SQL en EF Core: FromSqlRaw, ExecuteSqlRaw",
+        "Dapper para consultas de alto rendimiento",
+        "Patrones: Read model vs Write model (CQRS básico)"
+      ],
+      "laboratorios": [
+        "Analizar y optimizar queries lentas con execution plans",
+        "Implementar paginación eficiente con EF Core + SQL Server",
+        "Migrar consultas críticas a Dapper midiendo performance"
+      ]
+    },
+    {
+      "id": "U08",
+      "titulo": "APIs REST con ASP.NET Core",
+      "descripcion": "Diseño e implementación de APIs profesionales, documentadas y versionadas.",
+      "duracion": "20 horas",
+      "temas": [
+        "Principios REST: recursos, verbos HTTP, status codes correctos",
+        "ApiController attribute y convenciones automáticas",
+        "Versioning: URL, header, query string con Asp.Versioning",
+        "OpenAPI / Swagger: Swashbuckle, configuración avanzada, XML comments",
+        "Content negotiation: JSON, XML, custom formatters",
+        "DTOs y separación de modelos: request/response/domain",
+        "AutoMapper vs manual mapping vs Mapster",
+        "Paginación: cursor-based vs offset, metadatos de respuesta",
+        "Filtrado, ordenamiento y búsqueda genérica",
+        "HATEOAS básico: links en respuestas",
+        "Rate limiting: AspNetCoreRateLimit, políticas por endpoint",
+        "Response caching: Cache-Control, ETag, VaryBy",
+        "Problem Details: RFC 9457, errores estructurados",
+        "Minimal APIs con endpoint groups y route handlers",
+        "gRPC vs REST: cuándo usar cada uno"
+      ],
+      "laboratorios": [
+        "API REST completa con paginación, filtros y Swagger documentado",
+        "Implementar versionado de API sin romper clientes existentes",
+        "Rate limiting y throttling por usuario y endpoint"
+      ]
+    },
+    {
+      "id": "U09",
+      "titulo": "Autenticación y Autorización",
+      "descripcion": "Seguridad de identidad completa: desde cookies hasta OAuth2, JWT y políticas avanzadas.",
+      "duracion": "20 horas",
+      "temas": [
+        "Autenticación vs Autorización: conceptos fundamentales",
+        "Cookie authentication: claims, tickets, sliding expiration",
+        "ASP.NET Core Identity: setup, UserManager, SignInManager, RoleManager",
+        "Identity personalización: custom user fields, stores, validators",
+        "JWT: estructura (header.payload.signature), signing, validation",
+        "Refresh tokens: rotación segura, revocación, almacenamiento",
+        "OAuth2 y OpenID Connect: flujos (Authorization Code, Client Credentials)",
+        "External login providers: Google, GitHub, Microsoft",
+        "Policy-based authorization: requirements, handlers",
+        "Resource-based authorization: IAuthorizationService",
+        "Role-based vs claim-based vs policy-based: cuándo usar cada uno",
+        "2FA con TOTP (Microsoft/Google Authenticator)",
+        "Email confirmation y password reset",
+        "Account lockout y brute-force protection",
+        "Keycloak / Auth0 / Azure AD B2C integración básica"
+      ],
+      "laboratorios": [
+        "Sistema completo Identity con roles, claims y 2FA",
+        "API con JWT + refresh token rotation",
+        "Autorización por recurso: usuario solo ve sus propios datos"
+      ]
+    },
+    {
+      "id": "U10",
+      "titulo": "Arquitecturas de Software",
+      "descripcion": "Patrones arquitectónicos para aplicaciones mantenibles, testables y escalables.",
+      "duracion": "24 horas",
+      "temas": [
+        "MVC clásico: responsabilidades, fat controllers anti-pattern",
+        "Layered Architecture: presentación, aplicación, dominio, infraestructura",
+        "Clean Architecture: dependency rule, use cases, ports & adapters",
+        "Onion Architecture: domain model en el centro, capas concéntricas",
+        "Vertical Slice Architecture: features como unidades cohesivas",
+        "CQRS: separación Command/Query con MediatR",
+        "Event Sourcing: conceptos y cuándo aplicarlo",
+        "Domain-Driven Design básico: entidades, value objects, aggregates, repositories",
+        "Mediator pattern con MediatR: pipelines, behaviors",
+        "Specification pattern: queries reutilizables y componibles",
+        "Result pattern: manejo de errores sin excepciones",
+        "Comparing architectures: trade-offs, team size, domain complexity"
+      ],
+      "laboratorios": [
+        "Refactorizar una app monolítica a Clean Architecture",
+        "Implementar CQRS con MediatR y pipeline behaviors",
+        "Feature completa en Vertical Slice Architecture"
+      ]
+    },
+    {
+      "id": "U11",
+      "titulo": "Servicios, DI y Patrones de Diseño",
+      "descripcion": "Inversión de control profesional y patrones de diseño aplicados al contexto .NET.",
+      "duracion": "14 horas",
+      "temas": [
+        "DI Container nativo: Singleton, Scoped, Transient en profundidad",
+        "Captive dependencies: el error más común en DI",
+        "Decorador pattern con DI: cross-cutting concerns",
+        "Factory pattern: IServiceProvider como factory, named services",
+        "Strategy pattern: comportamiento intercambiable via DI",
+        "Observer / Event-driven: IHostedService + Channel<T>",
+        "Background services: BackgroundService, IHostedService",
+        "Outbox pattern: mensajería confiable con base de datos",
+        "IHttpClientFactory: evitar socket exhaustion, Polly resilience",
+        "HttpClient con Polly: retry, circuit breaker, fallback",
+        "Hosted services vs Worker services vs ASP.NET Core background tasks",
+        "Scrutor: decoradores y assembly scanning"
+      ],
+      "laboratorios": [
+        "Servicio de notificaciones con Strategy + DI",
+        "Background service con Channel<T> para procesamiento async",
+        "HttpClient resiliente con Polly (retry + circuit breaker)"
+      ]
+    },
+    {
+      "id": "U12",
+      "titulo": "Testing",
+      "descripcion": "Testing profesional en todos los niveles de la pirámide: unitario, integración y E2E.",
+      "duracion": "20 horas",
+      "temas": [
+        "Pirámide de testing: unitario, integración, E2E, su importancia",
+        "xUnit: Facts, Theories, fixtures, colecciones",
+        "Moq: mocking, setup, verify, strict vs loose",
+        "NSubstitute como alternativa a Moq",
+        "Testing de controllers: sin framework (unitario) vs con WebApplicationFactory",
+        "WebApplicationFactory: integration testing completo",
+        "TestContainers para testing con base de datos real",
+        "In-memory database vs SQLite para testing de EF Core",
+        "Testing de middleware, filtros y servicios custom",
+        "Bogus / AutoFixture: generación de datos de prueba",
+        "Snapshot testing con Verify",
+        "Mutation testing con Stryker.NET",
+        "Code coverage: coverlet, reportes, umbrales en CI",
+        "TDD: ciclo Red-Green-Refactor aplicado a ASP.NET Core",
+        "Testing de APIs con HttpClient y WireMock.Net"
+      ],
+      "laboratorios": [
+        "Suite completa de tests para un módulo con TDD",
+        "Integration tests con WebApplicationFactory + TestContainers",
+        "Analizar y mejorar cobertura con mutation testing"
+      ]
+    },
+    {
+      "id": "U13",
+      "titulo": "Caching, Logging y Performance",
+      "descripcion": "Observabilidad y optimización para aplicaciones en producción.",
+      "duracion": "16 horas",
+      "temas": [
+        "IMemoryCache: opciones, eviction, tamaño",
+        "IDistributedCache: Redis vs SQL Server vs NCache",
+        "Cache-aside pattern y su implementación genérica",
+        "Response caching middleware y CDN caching",
+        "Output caching (.NET 7+): políticas, tags, purge",
+        "Serilog: sinks, enrichers, structured logging con contexto",
+        "Seq / Elasticsearch / Application Insights como destinos",
+        "Correlation IDs y distributed tracing",
+        "OpenTelemetry: traces, metrics, logs unificados",
+        "BenchmarkDotNet: medir performance de código",
+        "dotnet-counters y dotnet-trace para profiling en vivo",
+        "Mini Profiler para queries lentas en desarrollo",
+        "Compression: Brotli, Gzip middleware",
+        "Async everywhere: evitar blocking calls en ASP.NET Core",
+        "Connection pooling: EF Core, HttpClient, Redis"
+      ],
+      "laboratorios": [
+        "Sistema de caching con Redis para APIs de alta carga",
+        "Logging estructurado con Serilog + Seq con correlation IDs",
+        "Benchmark y optimización de endpoints críticos"
+      ]
+    },
+    {
+      "id": "U14",
+      "titulo": "Integraciones Externas",
+      "descripcion": "Conectar con el mundo: emails, pagos, storage, SMS, webhooks y APIs de terceros.",
+      "duracion": "14 horas",
+      "temas": [
+        "Email: SendGrid, MailKit, Mailgun con templates",
+        "Almacenamiento: Azure Blob Storage, AWS S3, MinIO",
+        "Pagos: Stripe (checkout, webhooks, suscripciones)",
+        "SMS: Twilio, AWS SNS",
+        "Mapas y geolocalización: Google Maps API",
+        "Webhooks: recepción segura con firma HMAC, colas de procesamiento",
+        "Background jobs: Hangfire (fire-and-forget, recurring, continuations)",
+        "Message queues: RabbitMQ básico, Azure Service Bus",
+        "OAuth2 con APIs externas: tokens, refresh, scope",
+        "Resilience con Polly para integraciones",
+        "Circuit breaker pattern: proteger tu app de servicios caídos",
+        "Feature flags: LaunchDarkly, Microsoft.FeatureManagement"
+      ],
+      "laboratorios": [
+        "Sistema de notificaciones multi-canal (email + SMS)",
+        "Integración de pagos Stripe con webhooks",
+        "Background job system con Hangfire y reintentos"
+      ]
+    },
+    {
+      "id": "U15",
+      "titulo": "SignalR y Tiempo Real",
+      "descripcion": "Comunicación bidireccional entre servidor y cliente para experiencias en tiempo real.",
+      "duracion": "10 horas",
+      "temas": [
+        "SignalR: WebSockets, Server-Sent Events, Long Polling (fallback)",
+        "Hubs: métodos del servidor invocados desde cliente y viceversa",
+        "Grupos y conexiones: gestión dinámica de suscripciones",
+        "Autenticación en SignalR con JWT",
+        "Scale-out con Redis backplane para múltiples instancias",
+        "SignalR TypeScript client: tipado fuerte de mensajes",
+        "Reconexión automática y gestión de estado offline",
+        "Patrones: chat, notificaciones push, dashboards en vivo",
+        "Comparativa: SignalR vs Server-Sent Events vs WebSockets puros",
+        "Testing de Hubs con SignalR test client"
+      ],
+      "laboratorios": [
+        "Chat en tiempo real con autenticación y salas",
+        "Dashboard de métricas con actualización live",
+        "Sistema de notificaciones push para la app web"
+      ]
+    },
+    {
+      "id": "U16",
+      "titulo": "Seguridad en ASP.NET Core",
+      "descripcion": "OWASP Top 10 aplicado, hardening y prácticas de seguridad defensiva.",
+      "duracion": "12 horas",
+      "temas": [
+        "OWASP Top 10: análisis y mitigación en ASP.NET Core",
+        "HTTPS enforcement: HSTS, redirección automática",
+        "Security headers: CSP, X-Frame-Options, X-Content-Type-Options",
+        "CORS: configuración segura, orígenes específicos",
+        "CSRF: anti-forgery tokens, double-submit cookie",
+        "SQL injection: parameterized queries, EF Core como protección",
+        "XSS: encoding con Razor, CSP como segunda capa",
+        "Secrets management: Azure Key Vault, AWS Secrets Manager, dotnet user-secrets",
+        "Input sanitization y output encoding",
+        "File upload security: extensión, tipo MIME, virus scanning",
+        "Dependency scanning: Dependabot, OWASP Dependency Check",
+        "Security testing: OWASP ZAP básico, Burp Suite",
+        "Audit logging: qué registrar y cómo almacenarlo de forma segura",
+        "Data encryption at rest y in transit"
+      ],
+      "laboratorios": [
+        "Auditoría de seguridad de una app con OWASP ZAP",
+        "Implementar security headers completos y score A+",
+        "Secrets management con Azure Key Vault en desarrollo y producción"
+      ]
+    },
+    {
+      "id": "U17",
+      "titulo": "Docker y Contenedores",
+      "descripcion": "Contenerización de aplicaciones .NET para entornos consistentes y escalables.",
+      "duracion": "14 horas",
+      "temas": [
+        "Docker fundamentos: imágenes, contenedores, volúmenes, redes",
+        "Dockerfile para ASP.NET Core: multi-stage builds optimizados",
+        "Imagen base: mcr.microsoft.com/dotnet: sdk vs aspnet vs runtime",
+        ".dockerignore y optimización de layers",
+        "Docker Compose: app + SQL Server + Redis en local",
+        "Environment variables y secrets en Docker",
+        "Health checks en Docker: HEALTHCHECK instruction",
+        "Networking: bridge, host, overlay networks",
+        "Volumes: persistencia de datos en contenedores",
+        "Container registry: Docker Hub, GitHub Container Registry, ACR",
+        "Docker en desarrollo: hot reload, debugging remoto",
+        "Docker Scout y Trivy: vulnerability scanning de imágenes",
+        "Kubernetes basics: pods, deployments, services, ingress",
+        "Helm charts: packaging y deployment de apps .NET"
+      ],
+      "laboratorios": [
+        "Dockerfile multi-stage optimizado para producción",
+        "Stack completo con Docker Compose (app + db + cache + reverse proxy)",
+        "Deploying a Kubernetes básico con Helm"
+      ]
+    },
+    {
+      "id": "U18",
+      "titulo": "Deployment: IIS, Linux, Nginx y Cloud",
+      "descripcion": "Llevar la aplicación a producción con distintas estrategias de hosting.",
+      "duracion": "16 horas",
+      "temas": [
+        "Publish profiles: FDD vs SCD, PublishSingleFile",
+        "IIS: instalación de .NET Hosting Bundle, Application Pools, HTTPS",
+        "Windows Service: Worker Service como Windows Service",
+        "Linux: systemd service para ASP.NET Core",
+        "Nginx: reverse proxy, SSL termination, configuración de seguridad",
+        "Kestrel en producción: limites, timeouts, configuración",
+        "Azure App Service: deployment desde CLI, GitHub Actions y ZIP deploy",
+        "Azure Container Apps: serverless containers",
+        "AWS Elastic Beanstalk y ECS básico",
+        "Environment-specific configuration: transform, secrets",
+        "Zero-downtime deployment: blue-green, rolling updates",
+        "Database migrations en deployment: estrategias seguras",
+        "Monitoring post-deployment: Application Insights, Datadog básico",
+        "Rollback strategies"
+      ],
+      "laboratorios": [
+        "Deploy en Linux con Nginx + Certbot (Let's Encrypt)",
+        "Azure App Service con slots para zero-downtime deployment",
+        "Automigración de base de datos en deployment seguro"
+      ]
+    },
+    {
+      "id": "U19",
+      "titulo": "CI/CD y DevOps",
+      "descripcion": "Automatización del ciclo de vida del software: integración, entrega y despliegue continuos.",
+      "duracion": "14 horas",
+      "temas": [
+        "CI/CD: conceptos, pipelines, stages, artifacts",
+        "GitHub Actions: workflows, jobs, steps, runners",
+        "Workflow para .NET: restore, build, test, publish",
+        "Matrix builds: múltiples versiones de .NET y OS",
+        "Test reporting: publicar resultados y cobertura en PR",
+        "Secrets en GitHub Actions: environments, OIDC con Azure/AWS",
+        "Docker build y push en CI: buildx, caching de layers",
+        "Semantic versioning automático con GitVersion o semantic-release",
+        "Deployment gates: aprobaciones manuales, checks",
+        "Infrastructure as Code: Bicep / Terraform básico para Azure",
+        "GitFlow vs Trunk-Based Development: trade-offs",
+        "Pull Request automation: bots, automated reviews, auto-merge",
+        "Monitoring del pipeline: alertas en fallo, tiempo de build"
+      ],
+      "laboratorios": [
+        "Pipeline completo: PR check + deploy a staging + producción con aprobación",
+        "Semantic versioning automático y changelog generation",
+        "Infrastructure as Code para la app en Azure con Bicep"
+      ]
+    },
+    {
+      "id": "U20",
+      "titulo": "Empaquetado y Producción",
+      "descripcion": "Preparar la aplicación para producción con todo lo necesario para operar con confianza.",
+      "duracion": "10 horas",
+      "temas": [
+        "Publicación optimizada: AOT compilation, trimming, ReadyToRun",
+        "NuGet packages: crear, versionar y publicar librerías",
+        "Feature flags para releases seguros",
+        "Configuration management: diferencias entre ambientes",
+        "Warm-up y pre-compilation para reducir cold start",
+        "SLA y uptime: health checks avanzados, Kubernetes readiness/liveness",
+        "Disaster recovery: backup automation, point-in-time restore",
+        "Runbooks: documentación operacional",
+        "On-call y incident management: PagerDuty, alertas en Slack",
+        "FinOps básico: optimizar costos cloud"
+      ],
+      "laboratorios": [
+        "Publicación con trimming + ReadyToRun midiendo cold start",
+        "Sistema de health checks avanzado con alertas automáticas",
+        "Runbook de incident response documentado"
+      ]
+    },
+    {
+      "id": "U21",
+      "titulo": "Proyecto Final Enterprise",
+      "descripcion": "Sistema completo de gestión empresarial que integra todos los conceptos del curso.",
+      "duracion": "40 horas",
+      "proyecto": {
+        "nombre": "PlatformX - SaaS Multi-tenant de Gestión de Proyectos",
+        "descripcion": "Plataforma SaaS completa tipo Jira/Asana con multi-tenancy, colaboración en tiempo real y marketplace de integraciones",
+        "modulos": [
+          "Multi-tenancy: aislamiento por tenant, custom domains, branding",
+          "Gestión de proyectos: boards Kanban, sprints, backlog, roadmap",
+          "Colaboración: comentarios en tiempo real, menciones, notificaciones",
+          "Gestión de usuarios: roles granulares, permisos por proyecto",
+          "Reportes: dashboards, exports PDF/Excel, gráficos de burndown",
+          "Integraciones: GitHub, Slack, Jira import",
+          "Billing: suscripciones Stripe, planes, límites por feature",
+          "API pública: OAuth2, webhooks, SDK básico",
+          "Admin panel: gestión de tenants, métricas, soporte",
+          "Mobile-friendly: responsive, PWA capabilities"
+        ],
+        "arquitectura": "Clean Architecture + CQRS + Event-driven",
+        "tecnologias": [
+          "ASP.NET Core 8 (Web App + API)",
+          "Blazor para dashboard admin",
+          "Entity Framework Core 8 + SQL Server",
+          "Redis para cache y SignalR backplane",
+          "Hangfire para background jobs",
+          "Serilog + Seq",
+          "Docker + Docker Compose",
+          "GitHub Actions CI/CD",
+          "Azure deployment"
+        ]
+      }
+    },
+    {
+      "id": "U22",
+      "titulo": "Roadmap Profesional",
+      "descripcion": "Próximos pasos, especialización y crecimiento en la carrera de .NET developer.",
+      "duracion": "4 horas",
+      "temas": [
+        "Especialización: Backend, Full Stack, Cloud, DevOps, Arquitecto",
+        "Certificaciones: AZ-204, AZ-400, AWS SAA, Kubernetes CKA",
+        "Open source: cómo contribuir al ecosistema .NET",
+        "Blog y portfolio técnico: visibilidad profesional",
+        "Comunidades: Microsoft MVP, dotnet Foundation, meetups",
+        "Tendencias: .NET MAUI, Blazor full-stack, AI integrations con Semantic Kernel",
+        "Microservicios y distribución: cuándo y cómo migrar",
+        "Patrones avanzados: Event Sourcing, Saga, Outbox a escala",
+        "Performance avanzado: Span<T>, Memory<T>, SIMD, Unsafe",
+        "Arquitecto de soluciones: responsabilidades y skills"
+      ]
+    }
+  ],
+
+  "actividadesPracticas": [
+    {
+      "tipo": "kata",
+      "titulo": "LINQ Kata",
+      "descripcion": "30 ejercicios progresivos de LINQ funcional con soluciones limpias",
+      "unidad": "U01"
+    },
+    {
+      "tipo": "refactoring",
+      "titulo": "Fat Controller Rescue",
+      "descripcion": "Refactorizar un controlador de 400 líneas aplicando SRP y servicios",
+      "unidad": "U02"
+    },
+    {
+      "tipo": "debugging",
+      "titulo": "N+1 Detective",
+      "descripcion": "Diagnosticar y resolver 10 escenarios de N+1 query problem con EF Core",
+      "unidad": "U06"
+    },
+    {
+      "tipo": "code-review",
+      "titulo": "Security Code Review",
+      "descripcion": "Encontrar y corregir 15 vulnerabilidades en código intencionalmente inseguro",
+      "unidad": "U16"
+    },
+    {
+      "tipo": "performance",
+      "titulo": "Benchmark Battle",
+      "descripcion": "Comparar 5 implementaciones distintas del mismo endpoint y justificar la ganadora",
+      "unidad": "U13"
+    }
+  ],
+
+  "miniProyectos": [
+    {
+      "id": "MP01",
+      "titulo": "Blog Engine",
+      "descripcion": "CMS de blog completo con posts, categorías, comentarios y panel admin",
+      "unidades": ["U01", "U02", "U03", "U04", "U05"],
+      "duracion": "12 horas"
+    },
+    {
+      "id": "MP02",
+      "titulo": "Task Manager API",
+      "descripcion": "API REST completa con auth, paginación, filtros y documentación OpenAPI",
+      "unidades": ["U06", "U07", "U08", "U09"],
+      "duracion": "15 horas"
+    },
+    {
+      "id": "MP03",
+      "titulo": "Clean Store",
+      "descripcion": "E-commerce mínimo implementado en Clean Architecture con CQRS y DDD",
+      "unidades": ["U10", "U11", "U12"],
+      "duracion": "20 horas"
+    },
+    {
+      "id": "MP04",
+      "titulo": "DevBoard",
+      "descripcion": "Dashboard de métricas con updates en tiempo real, caché y logging estructurado",
+      "unidades": ["U13", "U14", "U15"],
+      "duracion": "12 horas"
+    },
+    {
+      "id": "MP05",
+      "titulo": "SecureVault API",
+      "descripcion": "API con todos los controles de seguridad implementados y auditable",
+      "unidades": ["U16"],
+      "duracion": "8 horas"
+    },
+    {
+      "id": "MP06",
+      "titulo": "Containerized Microservice",
+      "descripcion": "Servicio completo con Docker, CI/CD y deployment en cloud",
+      "unidades": ["U17", "U18", "U19", "U20"],
+      "duracion": "16 horas"
+    }
+  ],
+
+  "proyectoModulo": {
+    "titulo": "PlatformX Enterprise SaaS",
+    "unidad": "U21",
+    "duracion": "40 horas",
+    "entregables": [
+      "Repositorio GitHub con código limpio y organizado",
+      "Documentación de arquitectura (ADRs, diagramas C4)",
+      "Suite de tests con >80% cobertura",
+      "Pipeline CI/CD funcional con staging y producción",
+      "README profesional con setup guide",
+      "Postman collection o Bruno con todos los endpoints",
+      "Video walkthrough de 15 minutos explicando decisiones técnicas"
+    ]
+  },
+
+  "buenasPracticas": [
+    "Seguir convenciones de nomenclatura: PascalCase para clases/métodos, camelCase para variables",
+    "Un archivo = una clase/interface/record (excepciones justificadas)",
+    "Dependency Injection sobre new: nunca instanciar servicios directamente",
+    "Async hasta el fondo: evitar .Result y .Wait en código async",
+    "Inmutabilidad por defecto: preferir record y readonly donde sea posible",
+    "Fail fast: validar entradas lo antes posible, lanzar excepciones específicas",
+    "No business logic en controllers: delegar a servicios/use cases",
+    "Configuration sobre hardcoding: toda config en appsettings o secrets",
+    "No catch Exception genérico: capturar excepciones específicas",
+    "Disposar recursos siempre: using statement, IDisposable pattern",
+    "Tests primero cuando sea posible (TDD): especialmente para lógica de negocio",
+    "Commits pequeños y descriptivos con Conventional Commits",
+    "Pull Requests con descripción clara y self-review antes de pedir review",
+    "Code reviews constructivos: sobre el código, nunca sobre la persona",
+    "Documentar el porqué, no el qué: el código ya dice qué hace"
+  ],
+
+  "erroresComunes": [
+    {
+      "error": "Singleton capturando Scoped service",
+      "descripcion": "Inyectar un servicio Scoped (como DbContext) en un Singleton causa comportamiento indefinido",
+      "solucion": "Usar IServiceScopeFactory para crear un scope manualmente en el Singleton"
+    },
+    {
+      "error": "Blocking async code con .Result o .Wait()",
+      "descripcion": "Provoca deadlocks en ASP.NET Core SynchronizationContext",
+      "solucion": "Hacer async toda la cadena de llamadas, nunca mezclar sync y async"
+    },
+    {
+      "error": "N+1 Query Problem con EF Core",
+      "descripcion": "Lazy loading en un bucle genera una query SQL por cada elemento",
+      "solucion": "Usar Include() para eager loading o AsNoTracking() + proyecciones para read-only"
+    },
+    {
+      "error": "Guardar secrets en código o appsettings.json commiteado",
+      "descripcion": "Expone credenciales en el repositorio",
+      "solucion": "User Secrets en desarrollo, Azure Key Vault / AWS Secrets Manager en producción"
+    },
+    {
+      "error": "Migrations aplicadas manualmente en producción",
+      "descripcion": "Inconsistencia entre ambientes y riesgo de pérdida de datos",
+      "solucion": "Automatizar con MigrateAsync() en startup o script generado en CI/CD con revisión"
+    },
+    {
+      "error": "Response model = Entity de dominio",
+      "descripcion": "Expone estructura interna, dificulta cambios y puede revelar datos sensibles",
+      "solucion": "Siempre usar DTOs/ViewModels específicos para cada respuesta"
+    },
+    {
+      "error": "Sin CancellationToken en operaciones largas",
+      "descripcion": "El servidor no puede cancelar operaciones cuando el cliente se desconecta",
+      "solucion": "Propagar CancellationToken en toda la cadena: controller → servicio → repositorio → EF Core"
+    },
+    {
+      "error": "HttpClient instanciado directamente (new HttpClient())",
+      "descripcion": "Agota sockets del sistema operativo (socket exhaustion)",
+      "solucion": "Siempre usar IHttpClientFactory o typed clients registrados en DI"
+    }
+  ],
+
+  "integraciones": [
+    {
+      "servicio": "SendGrid / Mailgun",
+      "proposito": "Email transaccional y marketing",
+      "patron": "Adapter pattern + IEmailService interface"
+    },
+    {
+      "servicio": "Stripe",
+      "proposito": "Pagos, suscripciones, facturas",
+      "patron": "Webhooks con colas de procesamiento, idempotency keys"
+    },
+    {
+      "servicio": "Azure Blob Storage / AWS S3",
+      "proposito": "Almacenamiento de archivos y assets",
+      "patron": "IStorageService abstraction, CDN para archivos públicos"
+    },
+    {
+      "servicio": "Redis",
+      "proposito": "Caché distribuida, sesiones, SignalR backplane, rate limiting",
+      "patron": "IDistributedCache + StackExchange.Redis directo para casos avanzados"
+    },
+    {
+      "servicio": "Twilio / AWS SNS",
+      "proposito": "SMS y notificaciones push",
+      "patron": "Adapter pattern, async delivery con Hangfire"
+    },
+    {
+      "servicio": "Hangfire",
+      "proposito": "Background jobs, colas de procesamiento, tareas programadas",
+      "patron": "Job classes con DI, retry policies, dashboards de monitoreo"
+    },
+    {
+      "servicio": "Serilog + Seq",
+      "proposito": "Logging estructurado y búsqueda de logs",
+      "patron": "Structured logging con context enrichers y correlation IDs"
+    },
+    {
+      "servicio": "GitHub Actions",
+      "proposito": "CI/CD automatizado",
+      "patron": "Reusable workflows, environment secrets, OIDC auth"
+    }
+  ],
+
+  "arquitecturas": [
+    {
+      "nombre": "MVC Clásico",
+      "usarCuando": "Apps simples a medianas, equipo pequeño, CRUD dominante",
+      "ventajas": ["Simple de entender", "Convenciones claras", "Scaffolding automático"],
+      "desventajas": ["Fat controllers fácil", "Dominio mezclado con infraestructura"],
+      "estructura": "Controllers / Models / Views / Services"
+    },
+    {
+      "nombre": "Clean Architecture",
+      "usarCuando": "Dominio complejo, múltiples interfaces (web + API + CLI), equipo mediano+",
+      "ventajas": ["Testabilidad alta", "Independencia de frameworks", "Dominio puro"],
+      "desventajas": ["Más boilerplate inicial", "Curva de aprendizaje", "Over-engineering en apps simples"],
+      "estructura": "Domain / Application / Infrastructure / Presentation"
+    },
+    {
+      "nombre": "Onion Architecture",
+      "usarCuando": "Similar a Clean, más énfasis en DDD",
+      "ventajas": ["Domain model en el centro", "Dependencias hacia adentro siempre"],
+      "desventajas": ["Similar a Clean, más prescriptiva en DDD"],
+      "estructura": "Domain → Application Services → Infrastructure → UI"
+    },
+    {
+      "nombre": "Vertical Slice Architecture",
+      "usarCuando": "Features independently deployable, equipos organizados por feature, CQRS",
+      "ventajas": ["Alta cohesión por feature", "Cambios aislados", "Paralelización de equipo"],
+      "desventajas": ["Posible duplicación entre features", "Requiere disciplina y convenciones"],
+      "estructura": "Features/{FeatureName}/{Command|Query|Handler|Validator|Endpoint}"
+    }
+  ],
+
+  "baseDeDatos": [
+    {
+      "tema": "Estrategia de migraciones",
+      "descripcion": "Code First con revisión manual de SQL generado en cambios críticos",
+      "herramientas": ["EF Core Migrations", "EF Bundle para CI/CD"]
+    },
+    {
+      "tema": "Performance de queries",
+      "descripcion": "EF Core para 80% de casos, Dapper para queries complejas o de alta carga",
+      "herramientas": ["EF Core", "Dapper", "MiniProfiler", "SQL Server Profiler"]
+    },
+    {
+      "tema": "Modelado multi-tenant",
+      "descripcion": "Row-level security vs schemas separados vs databases separadas",
+      "herramientas": ["EF Core Global Query Filters", "SQL Server RLS"]
+    }
+  ],
+
+  "testing": [
+    {
+      "nivel": "Unitario",
+      "frameworks": ["xUnit", "Moq", "FluentAssertions", "AutoFixture", "Bogus"],
+      "proposito": "Lógica de negocio aislada, rápida, sin dependencias externas"
+    },
+    {
+      "nivel": "Integración",
+      "frameworks": ["WebApplicationFactory", "TestContainers", "WireMock.Net"],
+      "proposito": "Verificar que componentes funcionan juntos correctamente"
+    },
+    {
+      "nivel": "E2E",
+      "frameworks": ["Playwright", "Selenium"],
+      "proposito": "Flujos críticos de usuario en browser real"
+    },
+    {
+      "nivel": "Performance",
+      "frameworks": ["BenchmarkDotNet", "k6", "NBomber"],
+      "proposito": "Verificar que no hay regresiones de performance"
+    }
+  ],
+
+  "autenticacion": [
+    {
+      "esquema": "Cookie Auth",
+      "usarEn": "Web apps con formularios, server-rendered, sin API",
+      "consideraciones": "CSRF protection obligatoria, Secure + HttpOnly + SameSite cookies"
+    },
+    {
+      "esquema": "JWT Bearer",
+      "usarEn": "APIs consumidas por SPA, mobile apps, terceros",
+      "consideraciones": "Short-lived access tokens + refresh token rotation, no almacenar en localStorage"
+    },
+    {
+      "esquema": "OAuth2 + OIDC",
+      "usarEn": "Login social, integración con IdPs enterprise (Azure AD, Okta)",
+      "consideraciones": "PKCE para SPAs, validación del state parameter, HTTPS obligatorio"
+    },
+    {
+      "esquema": "API Keys",
+      "usarEn": "Integración máquina a máquina, webhooks",
+      "consideraciones": "Hash almacenado (nunca plaintext), rotación periódica, scope limitado"
+    }
+  ],
+
+  "deployment": [
+    {
+      "plataforma": "IIS + Windows Server",
+      "usarCuando": "Enterprise on-premise, Windows only, equipos con expertise IIS",
+      "pasos": ["Instalar .NET Hosting Bundle", "Crear Application Pool sin managed code", "Configurar bindings HTTPS", "Web Deploy o xcopy"]
+    },
+    {
+      "plataforma": "Linux + Nginx",
+      "usarCuando": "Reducir costos, Docker-friendly, teams DevOps",
+      "pasos": ["Publicar como SCD", "systemd service", "Nginx reverse proxy", "Certbot SSL"]
+    },
+    {
+      "plataforma": "Azure App Service",
+      "usarCuando": "PaaS managed, escalado automático, integración con Azure",
+      "pasos": ["Deployment slots (staging/production)", "App Settings como environment vars", "Managed Identity para secrets", "Application Insights"]
+    },
+    {
+      "plataforma": "Docker + Kubernetes",
+      "usarCuando": "Microservicios, alta escalabilidad, portabilidad entre clouds",
+      "pasos": ["Multi-stage Dockerfile", "Helm chart", "Ingress controller", "Horizontal Pod Autoscaler"]
+    }
+  ],
+
+  "devOps": [
+    {
+      "practica": "Trunk-Based Development",
+      "descripcion": "Feature flags para código incompleto en main, integraciones frecuentes"
+    },
+    {
+      "practica": "Conventional Commits + Semantic Release",
+      "descripcion": "Versionado automático basado en mensajes de commit"
+    },
+    {
+      "practica": "GitOps",
+      "descripcion": "Estado del cluster declarado en Git, ArgoCD / Flux para sincronización"
+    },
+    {
+      "practica": "Shift-Left Testing",
+      "descripcion": "Tests corriendo en cada PR, no solo en CI de main"
+    },
+    {
+      "practica": "Infrastructure as Code",
+      "descripcion": "Bicep / Terraform para infraestructura reproducible y versionada"
+    }
+  ],
+
+  "empaquetado": [
+    {
+      "estrategia": "Framework-Dependent Deployment (FDD)",
+      "descripcion": "Requiere .NET runtime instalado, paquete pequeño. Ideal para servers controlados.",
+      "comando": "dotnet publish -c Release"
+    },
+    {
+      "estrategia": "Self-Contained Deployment (SCD)",
+      "descripcion": "Incluye runtime, paquete grande pero sin dependencias externas. Ideal para Docker y distribución.",
+      "comando": "dotnet publish -c Release --self-contained -r linux-x64"
+    },
+    {
+      "estrategia": "Single File + Trimmed",
+      "descripcion": "Un ejecutable con tree-shaking. Ideal para herramientas CLI.",
+      "comando": "dotnet publish -c Release --self-contained -r linux-x64 -p:PublishSingleFile=true -p:PublishTrimmed=true"
+    },
+    {
+      "estrategia": "ReadyToRun (R2R)",
+      "descripcion": "Compilación ahead-of-time parcial: reduce cold start manteniendo tamaño razonable.",
+      "comando": "dotnet publish -c Release -p:PublishReadyToRun=true"
+    },
+    {
+      "estrategia": "Native AOT",
+      "descripcion": "Compilación nativa completa. Menor memoria, startup inmediato. Para APIs stateless y microservicios.",
+      "comando": "dotnet publish -c Release -p:PublishAot=true"
+    }
+  ]
+}

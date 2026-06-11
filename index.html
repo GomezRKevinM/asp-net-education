@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASP.NET Core · Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0D1117;
+    --surface:   #161B22;
+    --surface2:  #1C2128;
+    --border:    #30363D;
+    --purple:    #7C3AED;
+    --purple-dim:#2D1B69;
+    --green:     #238636;
+    --green-bright:#2EA043;
+    --orange:    #F0883E;
+    --red:       #DA3633;
+    --text:      #E6EDF3;
+    --muted:     #8B949E;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .topbar-brand .dot { color: var(--purple); }
+  .topbar-brand .badge {
+    background: var(--purple-dim);
+    color: var(--purple);
+    border: 1px solid var(--purple);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .05em;
+  }
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .build-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .build-status.passing { border-color: var(--green); color: var(--green-bright); }
+  .build-status.passing::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--green-bright);
+    border-radius: 50%;
+    display: block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    position: sticky;
+    top: 52px;
+    height: calc(100vh - 52px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Pipeline visual */
+  .pipeline-display {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--mono);
+  }
+  .pipeline-title {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .pipeline-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .pipeline-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), #A855F7);
+    border-radius: 4px;
+    transition: width .8s cubic-bezier(.4,0,.2,1);
+  }
+  .pipeline-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .pipeline-pct {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .pipeline-pct span { font-size: 14px; color: var(--muted); }
+  .pipeline-sub { font-size: 10px; color: var(--muted); text-align: right; line-height: 1.5; }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-value.green { color: var(--green-bright); }
+  .stat-value.orange { color: var(--orange); }
+  .stat-value.purple { color: #A855F7; }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Nav list */
+  .nav-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+    transition: all .15s;
+  }
+  .nav-item a:hover { background: var(--surface2); color: var(--text); }
+  .nav-item a.active { background: var(--purple-dim); color: #A855F7; }
+  .nav-item .nav-code {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--border);
+    padding: 1px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .nav-item .nav-check { margin-left: auto; font-size: 10px; }
+  .nav-item .nav-check.done { color: var(--green-bright); }
+  .nav-item .nav-check.partial { color: var(--orange); }
+
+  /* Reset btn */
+  .reset-btn {
+    margin-top: auto;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+    width: 100%;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── MAIN ── */
+  .main {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-header {
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-header p { color: var(--muted); font-size: 13px; }
+
+  /* Filter tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-tab:hover { border-color: var(--purple); color: var(--text); }
+  .filter-tab.active { background: var(--purple-dim); border-color: var(--purple); color: #A855F7; }
+
+  /* Unit card */
+  .unit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .unit-card:hover { border-color: #434D58; }
+  .unit-card.completed { border-left: 3px solid var(--green-bright); }
+  .unit-card.in-progress { border-left: 3px solid var(--orange); }
+  .unit-card.not-started { border-left: 3px solid transparent; }
+
+  .unit-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    user-select: none;
+    transition: background .15s;
+  }
+  .unit-header:hover { background: var(--surface2); }
+
+  .unit-id-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--purple);
+    background: var(--purple-dim);
+    border: 1px solid var(--purple);
+    padding: 3px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    letter-spacing: .05em;
+  }
+
+  .unit-title-area { flex: 1; min-width: 0; }
+  .unit-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .unit-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .unit-progress-bar {
+    width: 80px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .unit-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .fill-done { background: var(--green-bright); }
+  .fill-partial { background: var(--orange); }
+  .fill-none { background: transparent; }
+
+  .unit-pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 34px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .unit-chevron {
+    color: var(--muted);
+    font-size: 10px;
+    transition: transform .2s;
+    flex-shrink: 0;
+  }
+  .unit-card.open .unit-chevron { transform: rotate(90deg); }
+
+  /* Unit body */
+  .unit-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .unit-card.open .unit-body { display: block; }
+
+  .unit-desc {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  /* Section inside body */
+  .items-section { margin-bottom: 16px; }
+  .items-section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .items-section-title .count {
+    background: var(--border);
+    padding: 1px 5px;
+    border-radius: 10px;
+    font-size: 9px;
+  }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .check-item:hover { border-color: var(--purple); background: #1C1F2E; }
+  .check-item.checked {
+    background: #0D1F12;
+    border-color: var(--green);
+  }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s;
+    background: transparent;
+  }
+  .check-item.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    font-size: 10px;
+  }
+  .check-item.checked .check-box::after { content: '✓'; }
+
+  .check-label {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+    transition: color .15s;
+  }
+  .check-item.checked .check-label {
+    color: var(--text);
+    text-decoration: line-through;
+    text-decoration-color: var(--green);
+  }
+
+  /* Notes field */
+  .unit-notes {
+    margin-top: 12px;
+  }
+  .unit-notes label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .unit-notes textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    resize: vertical;
+    min-height: 60px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .unit-notes textarea::placeholder { color: var(--muted); opacity: .6; }
+  .unit-notes textarea:focus { border-color: var(--purple); }
+
+  /* Status selector */
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .status-row span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    flex-shrink: 0;
+  }
+  .status-btn {
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 10px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .status-btn:hover { border-color: var(--muted); color: var(--text); }
+  .status-btn.sel-notstarted.active { background: var(--surface2); border-color: var(--muted); color: var(--text); }
+  .status-btn.sel-inprogress.active { background: #1F1A0E; border-color: var(--orange); color: var(--orange); }
+  .status-btn.sel-completed.active { background: #0D1F12; border-color: var(--green); color: var(--green-bright); }
+  .status-btn.sel-skipped.active { background: #1A1020; border-color: #7C3AED; color: #A855F7; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-bright); }
+
+  /* Confirm modal */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  #modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 340px;
+    width: 90%;
+  }
+  .modal-box h3 { font-family: var(--mono); font-size: 14px; margin-bottom: 8px; }
+  .modal-box p { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    transition: all .15s;
+  }
+  .modal-btn:hover { background: var(--surface2); }
+  .modal-btn.danger { border-color: var(--red); color: var(--red); }
+  .modal-btn.danger:hover { background: #1F0D0D; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .main { padding: 20px 16px; }
+    .topbar-meta { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span style="font-size:16px">⬡</span>
+    ASP.NET Core<span class="dot"> /</span> progress
+    <span class="badge">v1.0</span>
+  </div>
+  <div class="topbar-meta">
+    <span id="topbar-hours">0h completadas</span>
+    <div class="build-status passing" id="build-badge">passing</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Pipeline bar -->
+    <div>
+      <div class="sidebar-section-label">Progreso global</div>
+      <div class="pipeline-display">
+        <div class="pipeline-title">// curso · 22 unidades · 320h</div>
+        <div class="pipeline-bar">
+          <div class="pipeline-fill" id="global-bar" style="width:0%"></div>
+        </div>
+        <div class="pipeline-stats">
+          <div class="pipeline-pct" id="global-pct">0<span>%</span></div>
+          <div class="pipeline-sub" id="global-sub">0 / 22 unidades<br>0h completadas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div>
+      <div class="sidebar-section-label">Estadísticas</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value green" id="stat-done">0</div>
+          <div class="stat-label">Completadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value orange" id="stat-progress">0</div>
+          <div class="stat-label">En progreso</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value purple" id="stat-topics">0</div>
+          <div class="stat-label">Temas vistos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-labs">0</div>
+          <div class="stat-label">Labs hechos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div style="flex:1">
+      <div class="sidebar-section-label">Unidades</div>
+      <ul class="nav-list" id="nav-list"></ul>
+    </div>
+
+    <button class="reset-btn" onclick="openResetModal()">⚠ Reiniciar progreso</button>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <h1>ASP.NET Core: De Fundamentos a Enterprise</h1>
+      <p>Haz clic en una unidad para ver sus temas y marcar tu avance. El progreso se guarda automáticamente.</p>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">Todas</button>
+      <button class="filter-tab" data-filter="in-progress">En progreso</button>
+      <button class="filter-tab" data-filter="completed">Completadas</button>
+      <button class="filter-tab" data-filter="not-started">Sin iniciar</button>
+    </div>
+
+    <div id="units-container"></div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="toast-dot"></span><span id="toast-msg">Guardado</span></div>
+
+<!-- Reset modal -->
+<div id="modal-overlay">
+  <div class="modal-box">
+    <h3>⚠ Reiniciar progreso</h3>
+    <p>Se eliminarán todos los temas marcados, notas y estados de unidades. Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeResetModal()">Cancelar</button>
+      <button class="modal-btn danger" onclick="confirmReset()">Sí, reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── COURSE DATA ────────────────────────────────────────────────────────────────
+const UNITS = [
+  {
+    id: "U01", titulo: "Fundamentos de C# y .NET", duracion: "20h",
+    descripcion: "Base sólida en C# moderno y el ecosistema .NET. Imprescindible para todo lo que viene después.",
+    temas: ["Ecosistema .NET: CLR, BCL, SDK, runtime","Tipos de valor vs referencia, nullable reference types","Records, structs, clases: cuándo usar cada uno","Pattern matching avanzado (switch expressions, property patterns)","LINQ funcional: Select, Where, GroupBy, FirstOrDefault, Any, All","Async/await, Task<T>, CancellationToken","IDisposable, using statements y gestión de recursos","Genéricos y restricciones de tipos","Delegados, Func<T>, Action<T>, expresiones lambda","Extension methods y fluent interfaces","Tuplas, deconstrucción y ValueTuple","Attributes y reflection básica","File-scoped namespaces y top-level statements (.NET 6+)","Global usings y implicit usings"],
+    laboratorios: ["Refactorizar código imperativo a LINQ funcional","Implementar un pipeline async con CancellationToken","Crear una mini librería de extensiones utilitarias"]
+  },
+  {
+    id: "U02", titulo: "ASP.NET Core: Fundamentos", duracion: "15h",
+    descripcion: "Arquitectura del framework, pipeline HTTP y configuración profesional.",
+    temas: ["Hosting model: WebApplication, WebApplicationBuilder","Middleware pipeline: orden, cortocircuito, middlewares custom","Configuration: appsettings.json, environment variables, secrets","Environments: Development, Staging, Production","Logging integrado: ILogger<T>, LogLevel, structured logging","Health checks básicos","Static files y wwwroot","Options pattern: IOptions<T>, IOptionsSnapshot<T>, IOptionsMonitor<T>","Dependency Injection nativo: lifetimes, registro, resolución","Minimal APIs vs Controllers: trade-offs y cuándo usar cada uno","Routing: convencional, por atributos, route constraints","Model binding y model validation pipeline"],
+    laboratorios: ["Construir middleware de request timing con logging estructurado","Configurar múltiples ambientes con secrets management","Crear una Minimal API con validaciones y health checks"]
+  },
+  {
+    id: "U03", titulo: "Razor Pages y MVC", duracion: "18h",
+    descripcion: "Desarrollo de aplicaciones web server-side con los dos patrones principales.",
+    temas: ["MVC: separación de responsabilidades, convenciones y configuración","Controllers: ActionResult<T>, IActionResult, ProducesResponseType","Views: Razor syntax, ViewBag vs ViewData vs strongly-typed models","Razor Pages: PageModel, handlers (OnGet, OnPost, OnGetAsync)","Tag Helpers: asp-for, asp-controller, asp-action, asp-validation-for","View Components vs Partial Views vs Razor Components","Razor Pages vs MVC: cuándo elegir cada uno","Filtros: ActionFilter, ExceptionFilter, ResourceFilter, ResultFilter","Global exception handling y ProblemDetails","Anti-forgery tokens (CSRF protection)","Area organization para proyectos grandes"],
+    laboratorios: ["CRUD completo con Razor Pages y Tag Helpers","Implementar un Action Filter de auditoría","Gestión de errores global con ProblemDetails RFC 7807"]
+  },
+  {
+    id: "U04", titulo: "Componentes, Layouts y Navegación", duracion: "12h",
+    descripcion: "Estructura visual robusta y reutilizable para aplicaciones web profesionales.",
+    temas: ["_Layout.cshtml: estructura base, secciones y RenderBody","Nested layouts y layout por área","Partial views: pasar modelos, ViewData vs directamente","View Components: lógica compleja, async, dependency injection","Tag Helpers personalizados: HtmlTargetElement, output","Bundling y minification con LibMan y npm","CSS isolation en Razor Pages","Blazor Components básicos (Server vs WebAssembly vs Auto mode)","Navegación: anchor Tag Helper, RedirectToPage, RedirectToAction","Flash messages / TempData para feedback al usuario","Breadcrumbs y navegación dinámica"],
+    laboratorios: ["Crear un layout multi-nivel con sidebar dinámico","View Component de 'notificaciones en tiempo real'","Sistema de alertas reutilizable con TempData"]
+  },
+  {
+    id: "U05", titulo: "Formularios, Validaciones y Estado", duracion: "14h",
+    descripcion: "Manejo profesional de entrada de datos, validación robusta y gestión de estado.",
+    temas: ["Data Annotations: Required, StringLength, Range, RegularExpression, Compare","Custom validation attributes con ValidationAttribute","FluentValidation: instalación, reglas, integración con ASP.NET Core","ModelState: IsValid, AddModelError, binding errors","Client-side validation con jquery.validate.unobtrusive","File uploads: IFormFile, validación de tipo/tamaño, almacenamiento","Complex form models: colecciones, objetos anidados","Session: ISession, configuración, serialización","Cookies: opciones, seguridad, SameSite","TempData vs Session vs Cache: cuándo usar cada uno","AJAX forms con fetch API y validación del lado servidor","Carga progresiva de formularios multi-paso"],
+    laboratorios: ["Formulario de registro con FluentValidation y feedback en tiempo real","Upload de imágenes con redimensionamiento y almacenamiento","Formulario multi-paso con estado en sesión"]
+  },
+  {
+    id: "U06", titulo: "Persistencia con Entity Framework Core", duracion: "22h",
+    descripcion: "ORM moderno para .NET: desde configuración hasta consultas optimizadas.",
+    temas: ["DbContext: configuración, inyección de dependencias, pooling","Code First: entidades, relaciones (1:1, 1:N, N:N), índices","Fluent API vs Data Annotations: ventajas y cuándo usar cada uno","Migrations: add, update, revert, scripting para CI/CD","CRUD: Find, Add, Update, Remove, SaveChangesAsync","Consultas: LINQ to EF, proyecciones, includes (eager loading)","Lazy loading: configuración, trade-offs, N+1 problem","Explicit loading y split queries","Change tracking: attached/detached/modified states","Concurrency handling: RowVersion, optimistic concurrency","Transactions y Unit of Work pattern","Repository pattern: abstracción, generic repository, pros/cons","Seeding: HasData vs custom seeder con IHostedService","Auditoría automática: CreatedAt, UpdatedAt con SaveChanges override","Soft delete pattern con query filters globales","EF Core performance: AsNoTracking, compiled queries, batching"],
+    laboratorios: ["Modelar un dominio e-commerce con relaciones complejas","Implementar Repository + Unit of Work genérico","Detectar y solucionar el problema N+1 con EF Core Profiler"]
+  },
+  {
+    id: "U07", titulo: "SQL Server y Modelado de Datos", duracion: "16h",
+    descripcion: "Base de datos relacional profesional: diseño, optimización y técnicas avanzadas.",
+    temas: ["Diseño relacional: normalización (1NF, 2NF, 3NF), desnormalización estratégica","Tipos de datos SQL Server: VARCHAR vs NVARCHAR, DATETIME2, DECIMAL","Índices: clustered, non-clustered, covering, included columns","Planes de ejecución y Query Analyzer","Stored procedures vs vistas vs funciones","CTEs y window functions (ROW_NUMBER, RANK, LAG/LEAD)","Transacciones: ACID, isolation levels, deadlocks","Constraints: FK, CHECK, UNIQUE, DEFAULT","Estrategias de particionamiento de tablas grandes","Backup y recuperación básica","Raw SQL en EF Core: FromSqlRaw, ExecuteSqlRaw","Dapper para consultas de alto rendimiento","Patrones: Read model vs Write model (CQRS básico)"],
+    laboratorios: ["Analizar y optimizar queries lentas con execution plans","Implementar paginación eficiente con EF Core + SQL Server","Migrar consultas críticas a Dapper midiendo performance"]
+  },
+  {
+    id: "U08", titulo: "APIs REST con ASP.NET Core", duracion: "20h",
+    descripcion: "Diseño e implementación de APIs profesionales, documentadas y versionadas.",
+    temas: ["Principios REST: recursos, verbos HTTP, status codes correctos","ApiController attribute y convenciones automáticas","Versioning: URL, header, query string con Asp.Versioning","OpenAPI / Swagger: Swashbuckle, configuración avanzada, XML comments","Content negotiation: JSON, XML, custom formatters","DTOs y separación de modelos: request/response/domain","AutoMapper vs manual mapping vs Mapster","Paginación: cursor-based vs offset, metadatos de respuesta","Filtrado, ordenamiento y búsqueda genérica","HATEOAS básico: links en respuestas","Rate limiting: AspNetCoreRateLimit, políticas por endpoint","Response caching: Cache-Control, ETag, VaryBy","Problem Details: RFC 9457, errores estructurados","Minimal APIs con endpoint groups y route handlers","gRPC vs REST: cuándo usar cada uno"],
+    laboratorios: ["API REST completa con paginación, filtros y Swagger documentado","Implementar versionado de API sin romper clientes existentes","Rate limiting y throttling por usuario y endpoint"]
+  },
+  {
+    id: "U09", titulo: "Autenticación y Autorización", duracion: "20h",
+    descripcion: "Seguridad de identidad completa: cookies, OAuth2, JWT y políticas avanzadas.",
+    temas: ["Autenticación vs Autorización: conceptos fundamentales","Cookie authentication: claims, tickets, sliding expiration","ASP.NET Core Identity: setup, UserManager, SignInManager, RoleManager","Identity personalización: custom user fields, stores, validators","JWT: estructura (header.payload.signature), signing, validation","Refresh tokens: rotación segura, revocación, almacenamiento","OAuth2 y OpenID Connect: flujos (Authorization Code, Client Credentials)","External login providers: Google, GitHub, Microsoft","Policy-based authorization: requirements, handlers","Resource-based authorization: IAuthorizationService","Role-based vs claim-based vs policy-based: cuándo usar cada uno","2FA con TOTP (Microsoft/Google Authenticator)","Email confirmation y password reset","Account lockout y brute-force protection","Keycloak / Auth0 / Azure AD B2C integración básica"],
+    laboratorios: ["Sistema completo Identity con roles, claims y 2FA","API con JWT + refresh token rotation","Autorización por recurso: usuario solo ve sus propios datos"]
+  },
+  {
+    id: "U10", titulo: "Arquitecturas de Software", duracion: "24h",
+    descripcion: "Patrones arquitectónicos para aplicaciones mantenibles, testables y escalables.",
+    temas: ["MVC clásico: responsabilidades, fat controllers anti-pattern","Layered Architecture: presentación, aplicación, dominio, infraestructura","Clean Architecture: dependency rule, use cases, ports & adapters","Onion Architecture: domain model en el centro, capas concéntricas","Vertical Slice Architecture: features como unidades cohesivas","CQRS: separación Command/Query con MediatR","Event Sourcing: conceptos y cuándo aplicarlo","Domain-Driven Design básico: entidades, value objects, aggregates, repositories","Mediator pattern con MediatR: pipelines, behaviors","Specification pattern: queries reutilizables y componibles","Result pattern: manejo de errores sin excepciones","Comparing architectures: trade-offs, team size, domain complexity"],
+    laboratorios: ["Refactorizar una app monolítica a Clean Architecture","Implementar CQRS con MediatR y pipeline behaviors","Feature completa en Vertical Slice Architecture"]
+  },
+  {
+    id: "U11", titulo: "Servicios, DI y Patrones de Diseño", duracion: "14h",
+    descripcion: "Inversión de control profesional y patrones de diseño aplicados en .NET.",
+    temas: ["DI Container nativo: Singleton, Scoped, Transient en profundidad","Captive dependencies: el error más común en DI","Decorador pattern con DI: cross-cutting concerns","Factory pattern: IServiceProvider como factory, named services","Strategy pattern: comportamiento intercambiable via DI","Observer / Event-driven: IHostedService + Channel<T>","Background services: BackgroundService, IHostedService","Outbox pattern: mensajería confiable con base de datos","IHttpClientFactory: evitar socket exhaustion, Polly resilience","HttpClient con Polly: retry, circuit breaker, fallback","Hosted services vs Worker services vs ASP.NET Core background tasks","Scrutor: decoradores y assembly scanning"],
+    laboratorios: ["Servicio de notificaciones con Strategy + DI","Background service con Channel<T> para procesamiento async","HttpClient resiliente con Polly (retry + circuit breaker)"]
+  },
+  {
+    id: "U12", titulo: "Testing", duracion: "20h",
+    descripcion: "Testing profesional en todos los niveles: unitario, integración y E2E.",
+    temas: ["Pirámide de testing: unitario, integración, E2E, su importancia","xUnit: Facts, Theories, fixtures, colecciones","Moq: mocking, setup, verify, strict vs loose","NSubstitute como alternativa a Moq","Testing de controllers: sin framework vs con WebApplicationFactory","WebApplicationFactory: integration testing completo","TestContainers para testing con base de datos real","In-memory database vs SQLite para testing de EF Core","Testing de middleware, filtros y servicios custom","Bogus / AutoFixture: generación de datos de prueba","Snapshot testing con Verify","Mutation testing con Stryker.NET","Code coverage: coverlet, reportes, umbrales en CI","TDD: ciclo Red-Green-Refactor aplicado a ASP.NET Core","Testing de APIs con HttpClient y WireMock.Net"],
+    laboratorios: ["Suite completa de tests para un módulo con TDD","Integration tests con WebApplicationFactory + TestContainers","Analizar y mejorar cobertura con mutation testing"]
+  },
+  {
+    id: "U13", titulo: "Caching, Logging y Performance", duracion: "16h",
+    descripcion: "Observabilidad y optimización para aplicaciones en producción.",
+    temas: ["IMemoryCache: opciones, eviction, tamaño","IDistributedCache: Redis vs SQL Server vs NCache","Cache-aside pattern y su implementación genérica","Response caching middleware y CDN caching","Output caching (.NET 7+): políticas, tags, purge","Serilog: sinks, enrichers, structured logging con contexto","Seq / Elasticsearch / Application Insights como destinos","Correlation IDs y distributed tracing","OpenTelemetry: traces, metrics, logs unificados","BenchmarkDotNet: medir performance de código","dotnet-counters y dotnet-trace para profiling en vivo","Mini Profiler para queries lentas en desarrollo","Compression: Brotli, Gzip middleware","Async everywhere: evitar blocking calls en ASP.NET Core","Connection pooling: EF Core, HttpClient, Redis"],
+    laboratorios: ["Sistema de caching con Redis para APIs de alta carga","Logging estructurado con Serilog + Seq con correlation IDs","Benchmark y optimización de endpoints críticos"]
+  },
+  {
+    id: "U14", titulo: "Integraciones Externas", duracion: "14h",
+    descripcion: "Emails, pagos, storage, SMS, webhooks y APIs de terceros.",
+    temas: ["Email: SendGrid, MailKit, Mailgun con templates","Almacenamiento: Azure Blob Storage, AWS S3, MinIO","Pagos: Stripe (checkout, webhooks, suscripciones)","SMS: Twilio, AWS SNS","Mapas y geolocalización: Google Maps API","Webhooks: recepción segura con firma HMAC, colas de procesamiento","Background jobs: Hangfire (fire-and-forget, recurring, continuations)","Message queues: RabbitMQ básico, Azure Service Bus","OAuth2 con APIs externas: tokens, refresh, scope","Resilience con Polly para integraciones","Circuit breaker pattern: proteger tu app de servicios caídos","Feature flags: LaunchDarkly, Microsoft.FeatureManagement"],
+    laboratorios: ["Sistema de notificaciones multi-canal (email + SMS)","Integración de pagos Stripe con webhooks","Background job system con Hangfire y reintentos"]
+  },
+  {
+    id: "U15", titulo: "SignalR y Tiempo Real", duracion: "10h",
+    descripcion: "Comunicación bidireccional servidor-cliente para experiencias en tiempo real.",
+    temas: ["SignalR: WebSockets, Server-Sent Events, Long Polling (fallback)","Hubs: métodos del servidor invocados desde cliente y viceversa","Grupos y conexiones: gestión dinámica de suscripciones","Autenticación en SignalR con JWT","Scale-out con Redis backplane para múltiples instancias","SignalR TypeScript client: tipado fuerte de mensajes","Reconexión automática y gestión de estado offline","Patrones: chat, notificaciones push, dashboards en vivo","Comparativa: SignalR vs Server-Sent Events vs WebSockets puros","Testing de Hubs con SignalR test client"],
+    laboratorios: ["Chat en tiempo real con autenticación y salas","Dashboard de métricas con actualización live","Sistema de notificaciones push para la app web"]
+  },
+  {
+    id: "U16", titulo: "Seguridad en ASP.NET Core", duracion: "12h",
+    descripcion: "OWASP Top 10 aplicado, hardening y prácticas de seguridad defensiva.",
+    temas: ["OWASP Top 10: análisis y mitigación en ASP.NET Core","HTTPS enforcement: HSTS, redirección automática","Security headers: CSP, X-Frame-Options, X-Content-Type-Options","CORS: configuración segura, orígenes específicos","CSRF: anti-forgery tokens, double-submit cookie","SQL injection: parameterized queries, EF Core como protección","XSS: encoding con Razor, CSP como segunda capa","Secrets management: Azure Key Vault, AWS Secrets Manager, dotnet user-secrets","Input sanitization y output encoding","File upload security: extensión, tipo MIME, virus scanning","Dependency scanning: Dependabot, OWASP Dependency Check","Security testing: OWASP ZAP básico, Burp Suite","Audit logging: qué registrar y cómo almacenarlo de forma segura","Data encryption at rest y in transit"],
+    laboratorios: ["Auditoría de seguridad de una app con OWASP ZAP","Implementar security headers completos y score A+","Secrets management con Azure Key Vault en desarrollo y producción"]
+  },
+  {
+    id: "U17", titulo: "Docker y Contenedores", duracion: "14h",
+    descripcion: "Contenerización de aplicaciones .NET para entornos consistentes y escalables.",
+    temas: ["Docker fundamentos: imágenes, contenedores, volúmenes, redes","Dockerfile para ASP.NET Core: multi-stage builds optimizados","Imagen base: mcr.microsoft.com/dotnet: sdk vs aspnet vs runtime",".dockerignore y optimización de layers","Docker Compose: app + SQL Server + Redis en local","Environment variables y secrets en Docker","Health checks en Docker: HEALTHCHECK instruction","Networking: bridge, host, overlay networks","Volumes: persistencia de datos en contenedores","Container registry: Docker Hub, GitHub Container Registry, ACR","Docker en desarrollo: hot reload, debugging remoto","Docker Scout y Trivy: vulnerability scanning de imágenes","Kubernetes basics: pods, deployments, services, ingress","Helm charts: packaging y deployment de apps .NET"],
+    laboratorios: ["Dockerfile multi-stage optimizado para producción","Stack completo con Docker Compose (app + db + cache + reverse proxy)","Deploying a Kubernetes básico con Helm"]
+  },
+  {
+    id: "U18", titulo: "Deployment: IIS, Linux, Nginx y Cloud", duracion: "16h",
+    descripcion: "Llevar la aplicación a producción con distintas estrategias de hosting.",
+    temas: ["Publish profiles: FDD vs SCD, PublishSingleFile","IIS: instalación de .NET Hosting Bundle, Application Pools, HTTPS","Windows Service: Worker Service como Windows Service","Linux: systemd service para ASP.NET Core","Nginx: reverse proxy, SSL termination, configuración de seguridad","Kestrel en producción: limites, timeouts, configuración","Azure App Service: deployment desde CLI, GitHub Actions y ZIP deploy","Azure Container Apps: serverless containers","AWS Elastic Beanstalk y ECS básico","Environment-specific configuration: transform, secrets","Zero-downtime deployment: blue-green, rolling updates","Database migrations en deployment: estrategias seguras","Monitoring post-deployment: Application Insights, Datadog básico","Rollback strategies"],
+    laboratorios: ["Deploy en Linux con Nginx + Certbot (Let's Encrypt)","Azure App Service con slots para zero-downtime deployment","Automigración de base de datos en deployment seguro"]
+  },
+  {
+    id: "U19", titulo: "CI/CD y DevOps", duracion: "14h",
+    descripcion: "Automatización del ciclo de vida del software: CI, CD y buenas prácticas DevOps.",
+    temas: ["CI/CD: conceptos, pipelines, stages, artifacts","GitHub Actions: workflows, jobs, steps, runners","Workflow para .NET: restore, build, test, publish","Matrix builds: múltiples versiones de .NET y OS","Test reporting: publicar resultados y cobertura en PR","Secrets en GitHub Actions: environments, OIDC con Azure/AWS","Docker build y push en CI: buildx, caching de layers","Semantic versioning automático con GitVersion o semantic-release","Deployment gates: aprobaciones manuales, checks","Infrastructure as Code: Bicep / Terraform básico para Azure","GitFlow vs Trunk-Based Development: trade-offs","Pull Request automation: bots, automated reviews, auto-merge","Monitoring del pipeline: alertas en fallo, tiempo de build"],
+    laboratorios: ["Pipeline completo: PR check + deploy a staging + producción con aprobación","Semantic versioning automático y changelog generation","Infrastructure as Code para la app en Azure con Bicep"]
+  },
+  {
+    id: "U20", titulo: "Empaquetado y Producción", duracion: "10h",
+    descripcion: "Preparar la aplicación para producción con todo lo necesario para operar con confianza.",
+    temas: ["Publicación optimizada: AOT compilation, trimming, ReadyToRun","NuGet packages: crear, versionar y publicar librerías","Feature flags para releases seguros","Configuration management: diferencias entre ambientes","Warm-up y pre-compilation para reducir cold start","SLA y uptime: health checks avanzados, Kubernetes readiness/liveness","Disaster recovery: backup automation, point-in-time restore","Runbooks: documentación operacional","On-call y incident management: PagerDuty, alertas en Slack","FinOps básico: optimizar costos cloud"],
+    laboratorios: ["Publicación con trimming + ReadyToRun midiendo cold start","Sistema de health checks avanzado con alertas automáticas","Runbook de incident response documentado"]
+  },
+  {
+    id: "U21", titulo: "Proyecto Final Enterprise", duracion: "40h",
+    descripcion: "PlatformX — SaaS Multi-tenant de Gestión de Proyectos. Sistema completo que integra todos los conceptos del curso.",
+    temas: ["Multi-tenancy: aislamiento por tenant, custom domains, branding","Gestión de proyectos: boards Kanban, sprints, backlog, roadmap","Colaboración: comentarios en tiempo real, menciones, notificaciones","Gestión de usuarios: roles granulares, permisos por proyecto","Reportes: dashboards, exports PDF/Excel, gráficos de burndown","Integraciones: GitHub, Slack, Jira import","Billing: suscripciones Stripe, planes, límites por feature","API pública: OAuth2, webhooks, SDK básico","Admin panel: gestión de tenants, métricas, soporte","Mobile-friendly: responsive, PWA capabilities"],
+    laboratorios: ["Repositorio GitHub con código limpio y organizado","Documentación de arquitectura (ADRs, diagramas C4)","Suite de tests con >80% cobertura","Pipeline CI/CD funcional con staging y producción","README profesional con setup guide","Postman collection con todos los endpoints","Video walkthrough de 15 minutos explicando decisiones técnicas"]
+  },
+  {
+    id: "U22", titulo: "Roadmap Profesional", duracion: "4h",
+    descripcion: "Próximos pasos, especialización y crecimiento como .NET developer.",
+    temas: ["Especialización: Backend, Full Stack, Cloud, DevOps, Arquitecto","Certificaciones: AZ-204, AZ-400, AWS SAA, Kubernetes CKA","Open source: cómo contribuir al ecosistema .NET","Blog y portfolio técnico: visibilidad profesional","Comunidades: Microsoft MVP, dotnet Foundation, meetups","Tendencias: .NET MAUI, Blazor full-stack, AI integrations con Semantic Kernel","Microservicios y distribución: cuándo y cómo migrar","Patrones avanzados: Event Sourcing, Saga, Outbox a escala","Performance avanzado: Span<T>, Memory<T>, SIMD, Unsafe","Arquitecto de soluciones: responsabilidades y skills"],
+    laboratorios: []
+  }
+];
+
+const STORAGE_KEY = 'aspnet_course_progress_v1';
+const HOURS_MAP = { U01:20,U02:15,U03:18,U04:12,U05:14,U06:22,U07:16,U08:20,U09:20,U10:24,U11:14,U12:20,U13:16,U14:14,U15:10,U16:12,U17:14,U18:16,U19:14,U20:10,U21:40,U22:4 };
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return buildDefaultState();
+}
+
+function buildDefaultState() {
+  const s = {};
+  UNITS.forEach(u => {
+    s[u.id] = {
+      status: 'not-started',
+      topics: {},
+      labs: {},
+      notes: ''
+    };
+    u.temas.forEach((_, i) => s[u.id].topics[i] = false);
+    u.laboratorios.forEach((_, i) => s[u.id].labs[i] = false);
+  });
+  return s;
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e) { console.warn('Could not save state', e); }
+}
+
+// ── COMPUTE ────────────────────────────────────────────────────────────────────
+function unitProgress(uid) {
+  const u = UNITS.find(x => x.id === uid);
+  const s = state[uid];
+  const total = u.temas.length + u.laboratorios.length;
+  if (total === 0) return 0;
+  const done = Object.values(s.topics).filter(Boolean).length
+             + Object.values(s.labs).filter(Boolean).length;
+  return Math.round((done / total) * 100);
+}
+
+function unitStatusClass(uid) {
+  const s = state[uid];
+  if (s.status === 'completed') return 'completed';
+  if (s.status === 'in-progress') return 'in-progress';
+  const pct = unitProgress(uid);
+  if (pct > 0) return 'in-progress';
+  return 'not-started';
+}
+
+function globalStats() {
+  let completed = 0, inProgress = 0, topics = 0, labs = 0, hours = 0;
+  UNITS.forEach(u => {
+    const sc = unitStatusClass(u.id);
+    const s = state[u.id];
+    if (sc === 'completed') { completed++; hours += HOURS_MAP[u.id] || 0; }
+    else if (sc === 'in-progress') inProgress++;
+    topics += Object.values(s.topics).filter(Boolean).length;
+    labs   += Object.values(s.labs).filter(Boolean).length;
+  });
+  const pct = Math.round((completed / UNITS.length) * 100);
+  return { completed, inProgress, topics, labs, hours, pct };
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────────
+let activeFilter = 'all';
+
+function render() {
+  renderSidebar();
+  renderUnits();
+}
+
+function renderSidebar() {
+  const stats = globalStats();
+
+  document.getElementById('global-bar').style.width = stats.pct + '%';
+  document.getElementById('global-pct').innerHTML = stats.pct + '<span>%</span>';
+  document.getElementById('global-sub').innerHTML = `${stats.completed} / ${UNITS.length} unidades<br>${stats.hours}h completadas`;
+  document.getElementById('stat-done').textContent = stats.completed;
+  document.getElementById('stat-progress').textContent = stats.inProgress;
+  document.getElementById('stat-topics').textContent = stats.topics;
+  document.getElementById('stat-labs').textContent = stats.labs;
+  document.getElementById('topbar-hours').textContent = stats.hours + 'h completadas';
+
+  // Build status badge
+  const badge = document.getElementById('build-badge');
+  if (stats.pct === 100) { badge.textContent = 'completed'; badge.className = 'build-status passing'; }
+  else if (stats.inProgress > 0) { badge.textContent = 'in progress'; badge.className = 'build-status passing'; }
+  else { badge.textContent = 'not started'; badge.className = 'build-status'; }
+
+  // Nav list
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = '';
+  UNITS.forEach(u => {
+    const sc = unitStatusClass(u.id);
+    const pct = unitProgress(u.id);
+    const li = document.createElement('li');
+    li.className = 'nav-item';
+    let checkIcon = '';
+    if (sc === 'completed') checkIcon = '<span class="nav-check done">✓</span>';
+    else if (pct > 0) checkIcon = '<span class="nav-check partial">◑</span>';
+    li.innerHTML = `<a href="#${u.id}"><span class="nav-code">${u.id}</span>${u.titulo.substring(0,22)}…${checkIcon}</a>`;
+    nav.appendChild(li);
+  });
+}
+
+function renderUnits() {
+  const container = document.getElementById('units-container');
+  const openIds = new Set(
+    [...document.querySelectorAll('.unit-card.open')].map(el => el.dataset.uid)
+  );
+
+  container.innerHTML = '';
+
+  UNITS.forEach(u => {
+    const sc = unitStatusClass(u.id);
+    if (activeFilter !== 'all' && sc !== activeFilter) return;
+
+    const pct = unitProgress(u.id);
+    const s = state[u.id];
+    const isOpen = openIds.has(u.id);
+
+    const fillClass = sc === 'completed' ? 'fill-done' : pct > 0 ? 'fill-partial' : 'fill-none';
+    const pctColor = sc === 'completed' ? '#2EA043' : pct > 0 ? '#F0883E' : '#8B949E';
+
+    const card = document.createElement('div');
+    card.className = `unit-card ${sc}${isOpen ? ' open' : ''}`;
+    card.id = u.id;
+    card.dataset.uid = u.id;
+
+    // Build topics HTML
+    let topicsHtml = '';
+    if (u.temas.length > 0) {
+      topicsHtml = `<div class="items-section">
+        <div class="items-section-title">Temas <span class="count">${u.temas.length}</span></div>
+        <div class="items-grid">
+          ${u.temas.map((t, i) => `
+            <div class="check-item ${s.topics[i] ? 'checked' : ''}" data-uid="${u.id}" data-type="topic" data-idx="${i}">
+              <div class="check-box"></div>
+              <div class="check-label">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    let labsHtml = '';
+    if (u.laboratorios.length > 0) {
+      labsHtml = `<div class="items-section">
+        <div class="items-section-title">Laboratorios <span class="count">${u.laboratorios.length}</span></div>
+        <div class="items-grid">
+          ${u.laboratorios.map((l, i) => `
+            <div class="check-item ${s.labs[i] ? 'checked' : ''}" data-uid="${u.id}" data-type="lab" data-idx="${i}">
+              <div class="check-box"></div>
+              <div class="check-label">${l}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="unit-header">
+        <span class="unit-id-badge">${u.id}</span>
+        <div class="unit-title-area">
+          <div class="unit-title">${u.titulo}</div>
+          <div class="unit-meta"><span>⏱ ${u.duracion}</span><span>${u.temas.length} temas · ${u.laboratorios.length} labs</span></div>
+        </div>
+        <div class="unit-progress-bar"><div class="unit-progress-fill ${fillClass}" style="width:${pct}%"></div></div>
+        <div class="unit-pct" style="color:${pctColor}">${pct}%</div>
+        <span class="unit-chevron">▶</span>
+      </div>
+      <div class="unit-body">
+        <div class="unit-desc">${u.descripcion}</div>
+        ${topicsHtml}
+        ${labsHtml}
+        <div class="unit-notes">
+          <label>// notas</label>
+          <textarea placeholder="Escribe tus apuntes, dudas o recursos para esta unidad..." data-uid="${u.id}">${s.notes || ''}</textarea>
+        </div>
+        <div class="status-row">
+          <span>Estado:</span>
+          <button class="status-btn sel-notstarted ${s.status === 'not-started' ? 'active' : ''}" data-uid="${u.id}" data-status="not-started">Sin iniciar</button>
+          <button class="status-btn sel-inprogress ${s.status === 'in-progress' ? 'active' : ''}" data-uid="${u.id}" data-status="in-progress">En progreso</button>
+          <button class="status-btn sel-completed ${s.status === 'completed' ? 'active' : ''}" data-uid="${u.id}" data-status="completed">Completada</button>
+          <button class="status-btn sel-skipped ${s.status === 'skipped' ? 'active' : ''}" data-uid="${u.id}" data-status="skipped">Omitida</button>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  bindCardEvents();
+}
+
+function bindCardEvents() {
+  // Toggle open
+  document.querySelectorAll('.unit-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const card = header.closest('.unit-card');
+      card.classList.toggle('open');
+    });
+  });
+
+  // Check items
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      const uid = item.dataset.uid;
+      const type = item.dataset.type;
+      const idx = item.dataset.idx;
+      if (type === 'topic') state[uid].topics[idx] = !state[uid].topics[idx];
+      else state[uid].labs[idx] = !state[uid].labs[idx];
+      saveState();
+      item.classList.toggle('checked');
+      updateCardProgress(uid);
+      renderSidebar();
+      showToast('Guardado');
+    });
+  });
+
+  // Notes
+  document.querySelectorAll('.unit-notes textarea').forEach(ta => {
+    let timer;
+    ta.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        state[ta.dataset.uid].notes = ta.value;
+        saveState();
+        showToast('Nota guardada');
+      }, 600);
+    });
+  });
+
+  // Status buttons
+  document.querySelectorAll('.status-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const uid = btn.dataset.uid;
+      const newStatus = btn.dataset.status;
+      state[uid].status = newStatus;
+      saveState();
+      btn.closest('.status-row').querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateCardProgress(uid);
+      renderSidebar();
+      showToast('Estado actualizado');
+    });
+  });
+}
+
+function updateCardProgress(uid) {
+  const card = document.querySelector(`.unit-card[data-uid="${uid}"]`);
+  if (!card) return;
+  const pct = unitProgress(uid);
+  const sc = unitStatusClass(uid);
+  const fillClass = sc === 'completed' ? 'fill-done' : pct > 0 ? 'fill-partial' : 'fill-none';
+  const pctColor = sc === 'completed' ? '#2EA043' : pct > 0 ? '#F0883E' : '#8B949E';
+  const fill = card.querySelector('.unit-progress-fill');
+  const pctEl = card.querySelector('.unit-pct');
+  if (fill) { fill.style.width = pct + '%'; fill.className = `unit-progress-fill ${fillClass}`; }
+  if (pctEl) { pctEl.textContent = pct + '%'; pctEl.style.color = pctColor; }
+  card.className = `unit-card ${sc}${card.classList.contains('open') ? ' open' : ''}`;
+}
+
+// ── FILTERS ────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    activeFilter = tab.dataset.filter;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderUnits();
+  });
+});
+
+// ── TOAST ──────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+// ── RESET ──────────────────────────────────────────────────────────────────────
+function openResetModal() { document.getElementById('modal-overlay').classList.add('show'); }
+function closeResetModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+function confirmReset() {
+  state = buildDefaultState();
+  saveState();
+  closeResetModal();
+  render();
+  showToast('Progreso reiniciado');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeResetModal();
+});
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
